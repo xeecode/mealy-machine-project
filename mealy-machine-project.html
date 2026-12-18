@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mealy Machine Simulator | Theory of Automata</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#EDF1F5;--panel:#fff;--ink:#16213E;--mute:#5B6784;--line:#CBD5E1;--acc:#0E7C86;--hot:#E8590C;--soft:#DDF1F2;--hero:#16213E;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1624;--panel:#18223A;--ink:#E6ECF8;--mute:#93A1C0;--line:#2C3A5C;--acc:#35C2CC;--hot:#FF8A4C;--soft:#17353F;--hero:#0A101C;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 'Bricolage Grotesque',system-ui,'Segoe UI',sans-serif}
+.hero{background:var(--hero);color:#fff;padding:26px 16px 30px}
+.in,.wrap{max-width:1120px;margin:0 auto}
+.wrap{padding:16px 16px 40px}
+h1{font-size:clamp(26px,4.5vw,42px);margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.hero p{color:#B8C4DE;margin:0;max-width:66ch}
+.badge{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;margin-bottom:10px}
+h2{font-size:16px;margin:0 0 10px;font-weight:600}
+p{margin:0 0 8px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:860px){.grid,.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+button,select,input{font:inherit;color:var(--ink)}
+button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button.go{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+input.sym{width:56px;text-align:center}
+#c{width:100%;height:auto;aspect-ratio:800/460;background:var(--bg);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--line);border-radius:8px;touch-action:none;display:block}
+.st circle{fill:var(--panel);stroke:var(--ink);stroke-width:2;cursor:grab}
+.st text{fill:var(--ink);font-weight:600;font-size:16px;pointer-events:none}
+.st.act circle{fill:var(--hot);stroke:var(--hot)}.st.act text{fill:#fff}
+.edge{fill:none;stroke:var(--ink);stroke-width:1.8}.edge.on{stroke:var(--hot);stroke-width:3}
+.lbl{fill:var(--acc);font-size:14px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px}.lbl.on{fill:var(--hot)}
+.m-a{fill:var(--ink)}.m-h{fill:var(--hot)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--mute);font-weight:600}
+td button{padding:0 8px}
+.tape{display:flex;flex-wrap:wrap;gap:4px;min-height:38px;margin-bottom:10px}
+.cell{min-width:34px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;font:600 18px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:0 6px}
+.cell.done{background:var(--soft);border-color:var(--acc)}
+.cell.cur{background:var(--hot);border-color:var(--hot);color:#fff}
+.cell.bad{background:#C62828;border-color:#C62828;color:#fff}
+.lab{font-size:13px;color:var(--mute);margin-bottom:4px}
+.msg{min-height:22px;color:var(--hot);font-weight:600;margin-top:6px}
+.tuple{font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;color:var(--mute);overflow-wrap:anywhere;white-space:pre-line}
+ol{margin:0;padding-left:20px;color:var(--mute)}
+.tr-wrap{overflow-x:auto}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;font-size:14px}
+.cmp div{background:var(--bg);border-radius:8px;padding:10px;color:var(--mute)}
+.cmp b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="hero"><div class="in">
+<span class="badge">Theory of Automata</span>
+<h1>Mealy Machine Simulator</h1>
+<p>A Mealy machine is a finite state machine whose output depends on the current state and the input symbol. Every arrow is labelled <b>input / output</b>. Hover over any button or field to see what it does.</p>
+</div></div>
+
+<div class="wrap">
+<div class="card">
+<h2>How to use</h2>
+<ol>
+<li>Pick an example, or choose <b>Add state</b> and click on the canvas to place states.</li>
+<li>Use the form on the right to add transitions: from state, input symbol, output symbol and next state.</li>
+<li>Type an input string, then press <b>Step</b> to read one symbol at a time or <b>Run all</b> to see the full output.</li>
+</ol>
+</div>
+
+<div class="grid">
+<div class="card">
+<div class="bar" id="modes">
+<button data-m="move" class="on" title="Drag a state to reposition it on the canvas.">Move</button>
+<button data-m="add" title="Click an empty spot on the canvas to create a new state.">Add state</button>
+<button data-m="start" title="Click a state to make it the start state. The start state has the small incoming arrow.">Set start state</button>
+<button data-m="del" title="Click a state to delete it together with all of its transitions.">Delete state</button>
+</div>
+<div class="bar">
+<span class="lab">Examples:</span>
+<button id="ex1" title="Flips every bit: 0 becomes 1 and 1 becomes 0. Uses one state with two loops.">1’s complement</button>
+<button id="ex2" title="Outputs 1 every time the last two input bits are 11, otherwise 0.">Detect 11</button>
+<button id="ex3" title="Outputs 1 when the number of 1s read so far is odd, otherwise 0.">Running parity</button>
+</div>
+<svg id="c" viewBox="0 0 800 460" role="img" aria-label="Mealy machine diagram"></svg>
+<div class="msg" id="msg"></div>
+</div>
+
+<div class="card">
+<h2>Add transition</h2>
+<p>Read as: from this state, on this input, write this output and go to the next state.</p>
+<div class="row">
+<select id="f" aria-label="From state" title="From state: the state the machine is in before it reads the symbol."></select>
+<span>on</span>
+<input id="i" class="sym" maxlength="1" placeholder="in" aria-label="Input symbol" title="Input symbol: the one character the machine reads, for example 0 or 1.">
+<span>gives</span>
+<input id="o" class="sym" maxlength="3" placeholder="out" aria-label="Output symbol" title="Output symbol: what the machine writes when it takes this transition.">
+<span>go to</span>
+<select id="t" aria-label="Next state" title="Next state: the state the machine moves to after this transition."></select>
+</div>
+<button class="go" id="addT" title="Adds this transition as an arrow on the diagram. A state can have only one transition per input symbol.">Add transition</button>
+<h2 style="margin-top:16px">Transition table</h2>
+<div class="tr-wrap"><table id="tt"></table></div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h2>Run the machine</h2>
+<div class="row">
+<input id="inp" placeholder="Input string, e.g. 0110111" style="flex:1" aria-label="Input string" title="The string of symbols the machine will read, left to right. Press Enter to run it completely.">
+<button id="rst" title="Clears the current run so you can start again from the start state.">Reset</button>
+<button id="stp" title="Reads one symbol, follows one transition and writes one output.">Step</button>
+<button id="play" class="go" title="Runs the machine automatically, one step at a time, so you can watch it work.">▶ Play</button>
+<button id="run" title="Runs the whole input at once and shows the final output.">Run all</button>
+</div>
+<div class="row"><span class="lab">Speed</span>
+<select id="spd" aria-label="Play speed" title="How fast Play moves from one step to the next."><option value="1100">Slow</option><option value="600" selected>Normal</option><option value="250">Fast</option></select>
+<span class="lab" id="cur"></span></div>
+<div class="lab" title="The symbols the machine reads. Green cells are already read, the orange cell is being read now.">Input tape</div><div class="tape" id="tin"></div>
+<div class="lab" title="The output the machine has written so far, one cell per step.">Output tape</div><div class="tape" id="tout"></div>
+<div class="tr-wrap"><table id="trace"></table></div>
+</div>
+<div class="card">
+<h2>Formal definition</h2>
+<p>M = (Q, Σ, Δ, δ, λ, q0)</p>
+<div class="tuple" id="tuple"></div>
+<p style="margin-top:10px">Q: states, Σ: input alphabet, Δ: output alphabet, q0: start state, δ: Q × Σ → Q is the next-state function and λ: Q × Σ → Δ is the output function.</p>
+<h2 style="margin-top:14px">Mealy vs Moore</h2>
+<div class="cmp">
+<div><b>Mealy</b><br>Output is attached to the transition, so it depends on the state and the input.</div>
+<div><b>Moore</b><br>Output is attached to the state, so it depends only on the state.</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',svg=$('c');
+const S={states:[],trans:[],start:null,mode:'move'};
+let sim=null,drag=null,nid=0,tm=null;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const h=(t,txt,p)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(p)p.appendChild(e);return e};
+const find=id=>S.states.find(s=>s.id===id);
+const msg=m=>$('msg').textContent=m||'';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function addState(x,y){const s={id:'q'+nid++,x,y};S.states.push(s);if(!S.start)S.start=s.id}
+function load(p){S.states=[];S.trans=[];S.start=null;nid=0;p.s.forEach(([x,y])=>addState(x,y));p.t.forEach(([f,to,i,o])=>S.trans.push({from:f,to,input:i,output:o}));$('inp').value=p.inp;msg('');changed()}
+$('ex1').onclick=()=>load({s:[[400,260]],t:[['q0','q0','0','1'],['q0','q0','1','0']],inp:'10110'});
+$('ex2').onclick=()=>load({s:[[250,250],[550,250]],t:[['q0','q0','0','0'],['q0','q1','1','0'],['q1','q0','0','0'],['q1','q1','1','1']],inp:'0110111'});
+$('ex3').onclick=()=>load({s:[[250,250],[550,250]],t:[['q0','q0','0','0'],['q0','q1','1','1'],['q1','q1','0','1'],['q1','q0','1','0']],inp:'1101'});
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;S.mode=m;[...$('modes').querySelectorAll('[data-m]')].forEach(b=>b.classList.toggle('on',b.dataset.m===m));msg(m==='add'?'Click an empty spot on the canvas to add a state.':'')};
+function stopPlay(){clearInterval(tm);tm=null;$('play').textContent='▶ Play'}
+function changed(){stopPlay();sim=null;refresh()}
+
+function mkMarker(d,id,c){const m=el('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);el('path',{d:'M0 0L10 5L0 10z',class:c},m)}
+function edge(A,B,ts,on,rev){
+  let d,lx,ly;
+  if(A===B){d=`M${A.x-16} ${A.y-24}C${A.x-45} ${A.y-85} ${A.x+45} ${A.y-85} ${A.x+16} ${A.y-24}`;lx=A.x;ly=A.y-76-(ts.length-1)*16}
+  else{
+    const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,c=rev?38:0;
+    const cx=(A.x+B.x)/2+nx*c*2,cy=(A.y+B.y)/2+ny*c*2;
+    const u=(px,py,qx,qy)=>{const l=Math.hypot(qx-px,qy-py)||1;return[(qx-px)/l,(qy-py)/l]};
+    const[a1,a2]=u(A.x,A.y,cx,cy),[b1,b2]=u(B.x,B.y,cx,cy);
+    const sx=A.x+a1*28,sy=A.y+a2*28,ex=B.x+b1*32,ey=B.y+b2*32;
+    d=`M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}`;
+    const off=rev?10:16;
+    lx=.25*sx+.5*cx+.25*ex+nx*off;ly=.25*sy+.5*cy+.25*ey+ny*off-(ts.length-1)*8;
+  }
+  el('path',{d,class:'edge'+(on?' on':''),'marker-end':`url(#${on?'h':'a'})`},svg);
+  ts.forEach((t,i)=>{const e=el('text',{x:lx,y:ly+i*16,class:'lbl'+(sim&&sim.last===t?' on':''),'text-anchor':'middle'},svg);e.textContent=t.input+' / '+t.output;el('title',{},e).textContent=`From ${t.from}: reading "${t.input}" writes "${t.output}" and moves to ${t.to}`});
+}
+function draw(){
+  svg.innerHTML='';
+  const d=el('defs',{},svg);mkMarker(d,'a','m-a');mkMarker(d,'h','m-h');
+  const g={};S.trans.forEach(t=>(g[t.from+'>'+t.to]??=[]).push(t));
+  for(const k in g){const[f,to]=k.split('>'),A=find(f),B=find(to);if(A&&B)edge(A,B,g[k],!!(sim&&sim.last&&sim.last.from===f&&sim.last.to===to),!!g[to+'>'+f])}
+  const st=find(S.start);
+  if(st)el('path',{d:`M${Math.max(8,st.x-74)} ${st.y}L${st.x-31} ${st.y}`,class:'edge','marker-end':'url(#a)'},svg);
+  S.states.forEach(s=>{
+    const g=el('g',{class:'st'+(sim&&sim.cur===s.id?' act':''),'data-id':s.id},svg);
+    el('title',{},g).textContent=`State ${s.id}${s.id===S.start?' (start state)':''}. Use the mode buttons above to move, delete or set it as the start state.`;
+    el('circle',{cx:s.x,cy:s.y,r:28},g);
+    el('text',{x:s.x,y:s.y+5,'text-anchor':'middle'},g).textContent=s.id;
+  });
+}
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.st'),p=pt(e),s=g&&find(g.dataset.id);
+  if(S.mode==='add'&&!s){addState(clamp(p.x,30,770),clamp(p.y,30,430));changed()}
+  else if(S.mode==='move'&&s){drag=s;svg.setPointerCapture(e.pointerId)}
+  else if(S.mode==='start'&&s){S.start=s.id;changed()}
+  else if(S.mode==='del'&&s){S.states=S.states.filter(x=>x!==s);S.trans=S.trans.filter(t=>t.from!==s.id&&t.to!==s.id);if(S.start===s.id)S.start=S.states[0]?.id||null;changed()}
+});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);drag.x=clamp(p.x,30,770);drag.y=clamp(p.y,30,430);draw()});
+svg.addEventListener('pointerup',()=>{drag=null});
+
+$('addT').onclick=()=>{
+  const f=$('f').value,t=$('t').value,i=$('i').value,o=$('o').value;
+  if(!f||!t){msg('Add at least one state first.');return}
+  if(!i||!o){msg('Enter both an input symbol and an output symbol.');return}
+  if(S.trans.some(x=>x.from===f&&x.input===i)){msg(`${f} already has a transition on "${i}". A Mealy machine is deterministic, so each state needs exactly one transition per input symbol.`);return}
+  S.trans.push({from:f,to:t,input:i,output:o});msg('');changed();$('i').value='';$('o').value=''
+};
+
+function refresh(){
+  const ids=S.states.map(s=>s.id);
+  ['f','t'].forEach(k=>{const sel=$(k),v=sel.value;sel.innerHTML='';ids.forEach(id=>{h('option',id,sel).value=id});if(ids.includes(v))sel.value=v});
+  const tt=$('tt');tt.innerHTML='';
+  const hr=h('tr',null,tt);[['From','Current state'],['In','Input symbol read'],['To','Next state'],['Out','Output written'],['','']].forEach(([x,t])=>{h('th',x,hr).title=t});
+  S.trans.forEach((t,n)=>{const r=h('tr',null,tt);[t.from,t.input,t.to,t.output].forEach(x=>h('td',x,r));const b=h('button','✕',h('td',null,r));b.title='Delete this transition';b.setAttribute('aria-label','Delete this transition');b.onclick=()=>{S.trans.splice(n,1);changed()}});
+  if(!S.trans.length){const r=h('tr',null,tt);const c=h('td','No transitions yet.',r);c.colSpan=5}
+  const ins=[...new Set(S.trans.map(t=>t.input))],outs=[...new Set(S.trans.map(t=>t.output))];
+  $('tuple').textContent=`Q = {${ids.join(', ')}}\nΣ = {${ins.join(', ')}}\nΔ = {${outs.join(', ')}}\nq0 = ${S.start||'–'}`;
+  renderSim();draw();
+}
+
+function mkSim(){
+  if(!S.start){msg('Add a state first. The machine needs a start state.');return false}
+  sim={inp:$('inp').value.trim(),cur:S.start,i:0,out:'',rows:[],last:null,err:''};msg('');return true
+}
+function step(){
+  if(!sim&&!mkSim())return false;
+  if(sim.i>=sim.inp.length||sim.err)return false;
+  const ch=sim.inp[sim.i],t=S.trans.find(x=>x.from===sim.cur&&x.input===ch);
+  if(!t){sim.err=`${sim.cur} has no transition on "${ch}". Add one in the form on the right.`;return false}
+  sim.rows.push({from:sim.cur,ch,out:t.output,to:t.to});sim.out+=t.output;sim.cur=t.to;sim.last=t;sim.i++;return true
+}
+function renderSim(){
+  const tin=$('tin'),tout=$('tout'),tr=$('trace');tin.innerHTML='';tout.innerHTML='';tr.innerHTML='';
+  const inp=sim?sim.inp:$('inp').value.trim();
+  [...inp].forEach((ch,k)=>{const c=h('span',ch,tin);c.className='cell'+(sim&&k<sim.i?' done':'')+(sim&&k===sim.i?(sim.err?' bad':' cur'):'')});
+  $('cur').textContent=sim?`Current state: ${sim.cur}`:'';
+  if(!sim)return;
+  sim.rows.forEach(r=>{h('span',r.out,tout).className='cell done'});
+  const hr=h('tr',null,tr);['Step','State','Read','Write','Next'].forEach(x=>h('th',x,hr));
+  sim.rows.forEach((r,n)=>{const row=h('tr',null,tr);[n+1,r.from,r.ch,r.out,r.to].forEach(x=>h('td',x,row))});
+  if(sim.err)msg(sim.err);
+}
+const go=()=>{renderSim();draw()};
+$('stp').onclick=()=>{stopPlay();step();go()};
+$('run').onclick=()=>{stopPlay();if(!mkSim())return;while(step());go()};
+$('rst').onclick=()=>{stopPlay();sim=null;msg('');go()};
+$('play').onclick=()=>{
+  if(tm){stopPlay();return}
+  if(sim&&(sim.i>=sim.inp.length||sim.err))sim=null;
+  if(!sim&&!mkSim())return;
+  $('play').textContent='⏸ Pause';go();
+  tm=setInterval(()=>{if(!step())stopPlay();go()},+$('spd').value);
+};
+$('inp').oninput=()=>{stopPlay();sim=null;go()};
+$('inp').onkeydown=e=>{if(e.key==='Enter')$('run').click()};
+$('ex2').click();
+</script>
+</body>
+</html>
